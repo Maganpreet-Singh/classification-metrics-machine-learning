@@ -1,334 +1,213 @@
-# Logistic Regression - Machine Learning
+# Classification Metrics - Machine Learning
 
-A comprehensive repository for learning and implementing **Logistic Regression** for classification problems. This repository covers the mathematical foundations, intuition, practical implementation, evaluation techniques, regularization, decision boundaries, and hyperparameter tuning using Python and Scikit-learn.
+A comprehensive repository for learning and implementing **Classification Metrics** used to evaluate machine learning classification models. This repository covers accuracy, precision, recall, F1-score, confusion matrix, ROC-AUC, log loss, specificity, sensitivity, balanced accuracy, and Precision-Recall analysis using Python and Scikit-learn.
 
 ---
 
 ## 📚 About the Project
 
-**Logistic Regression** is a supervised machine learning algorithm primarily used for **classification problems**.
+Building a classification model is only half the job. The other half is understanding **how well the model performs**.
 
-Unlike Linear Regression, which predicts continuous values, Logistic Regression estimates the probability that an observation belongs to a particular class.
+Classification metrics help measure different aspects of model performance and are especially important when dealing with:
 
-For binary classification, the model uses the **Sigmoid Function** to convert a linear combination of input features into a probability between 0 and 1.
+- Imbalanced datasets
+- False positives
+- False negatives
+- Multiple classes
+- Probability-based predictions
 
-### Logistic Regression Equation
+Different metrics answer different questions.
 
-The linear model is:
-
-```text
-z = β₀ + β₁X₁ + β₂X₂ + ... + βₙXₙ
-```
-
-The sigmoid function converts `z` into a probability:
+For example:
 
 ```text
-σ(z) = 1 / (1 + e⁻ᶻ)
-```
-
-The output is:
-
-```text
-0 ≤ P(y = 1 | X) ≤ 1
-```
-
-A common decision threshold is:
-
-```text
-P(y = 1) ≥ 0.5 → Class 1
-P(y = 1) < 0.5 → Class 0
+Accuracy  → How many predictions were correct?
+Precision → When the model predicts positive, how often is it correct?
+Recall    → How many actual positives did the model find?
+F1 Score  → How well does the model balance precision and recall?
+ROC-AUC   → How well can the model separate classes?
 ```
 
 ---
 
-## 🎯 Learning Objectives
+# 🎯 Learning Objectives
 
 By completing this repository, you will understand:
 
-- What Logistic Regression is
-- Classification vs Regression
-- Binary Classification
-- Multiclass Classification
-- Sigmoid Function
-- Probability Prediction
-- Decision Boundaries
-- Log Loss / Binary Cross-Entropy
-- Maximum Likelihood intuition
-- Model coefficients
-- Feature scaling
-- Regularization
-- L1 and L2 regularization
-- Classification metrics
+- Why model evaluation is important
 - Confusion Matrix
-- Precision, Recall and F1 Score
-- ROC Curve and AUC
-- Cross-Validation
-- Hyperparameter tuning
-- Logistic Regression using Scikit-learn
-- Logistic Regression from scratch
+- True Positive
+- True Negative
+- False Positive
+- False Negative
+- Accuracy
+- Precision
+- Recall
+- Sensitivity
+- Specificity
+- F1 Score
+- F-beta Score
+- Balanced Accuracy
+- Log Loss
+- ROC Curve
+- AUC
+- Precision-Recall Curve
+- Average Precision
+- Classification Report
+- Macro Average
+- Micro Average
+- Weighted Average
+- Threshold tuning
+- Metrics for imbalanced datasets
+- Classification metrics using Scikit-learn
 
 ---
 
 # 📖 Topics Covered
 
-## 1. Introduction to Classification
+## 1. Classification Model Evaluation
 
-Classification is a supervised learning task where the model predicts a **categorical target**.
+Classification algorithms produce predictions such as:
+
+```text
+0 → Negative Class
+1 → Positive Class
+```
 
 Examples:
 
 ```text
-Email → Spam / Not Spam
-Patient → Disease / No Disease
-Transaction → Fraud / Not Fraud
-Student → Pass / Fail
-Customer → Churn / No Churn
+Spam / Not Spam
+Disease / No Disease
+Fraud / Not Fraud
+Pass / Fail
+Churn / No Churn
 ```
 
-### Regression vs Classification
+A model's accuracy alone may not fully describe its performance.
 
-| Regression | Classification |
-|---|---|
-| Predicts continuous values | Predicts discrete classes |
-| Example: House Price | Example: Spam Detection |
-| Linear Regression | Logistic Regression |
-| Output can be any real value | Output represents class probabilities |
+For example, suppose a dataset contains:
+
+```text
+990 Negative samples
+10 Positive samples
+```
+
+A model predicting every observation as negative would achieve:
+
+```text
+Accuracy = 99%
+```
+
+But it would detect:
+
+```text
+0 / 10 positive samples
+```
+
+This is why multiple evaluation metrics are necessary.
 
 ---
 
-# 🧠 Logistic Regression
+# 🧩 Confusion Matrix
 
-Logistic Regression models the probability of a target class.
+The **Confusion Matrix** is the foundation of many classification metrics.
 
-The model first calculates:
-
-```text
-z = β₀ + β₁X₁ + β₂X₂ + ... + βₙXₙ
-```
-
-Then applies the sigmoid function:
+For binary classification:
 
 ```text
-P(y = 1) = 1 / (1 + e⁻ᶻ)
-```
+                  Predicted
+                Negative   Positive
 
-The sigmoid function maps any real number into the range:
+Actual Negative     TN        FP
 
-```text
-0 to 1
-```
-
----
-
-# 📈 Sigmoid Function
-
-The sigmoid function is:
-
-```text
-σ(z) = 1 / (1 + e⁻ᶻ)
-```
-
-Its behavior can be summarized as:
-
-```text
-z → -∞       → σ(z) → 0
-z = 0        → σ(z) = 0.5
-z → +∞       → σ(z) → 1
-```
-
-This makes it useful for probability-based classification.
-
----
-
-## 📊 Decision Boundary
-
-Logistic Regression uses a threshold to convert probabilities into class predictions.
-
-For a threshold of `0.5`:
-
-```text
-Probability ≥ 0.5 → Class 1
-Probability < 0.5 → Class 0
-```
-
-Example:
-
-```text
-Prediction = 0.82 → Class 1
-Prediction = 0.31 → Class 0
-Prediction = 0.67 → Class 1
-```
-
-The **decision boundary** separates different classes in the feature space.
-
----
-
-# 📉 Cost Function
-
-Logistic Regression does not normally use Mean Squared Error as its primary loss function.
-
-Instead, it uses **Log Loss**, also called **Binary Cross-Entropy**.
-
-The loss function is:
-
-```text
-J(β) =
--1/n Σ [yᵢ log(pᵢ) + (1-yᵢ) log(1-pᵢ)]
+Actual Positive     FN        TP
 ```
 
 Where:
 
-- `y` = actual class
-- `p` = predicted probability
-- `n` = number of observations
+### True Positive (TP)
 
-### Why Log Loss?
-
-Log Loss heavily penalizes confident incorrect predictions.
-
-For example:
+The model predicts positive and the actual class is positive.
 
 ```text
 Actual = 1
-Prediction = 0.99 → Very small loss
-Prediction = 0.60 → Moderate loss
-Prediction = 0.01 → Very large loss
+Predicted = 1
 ```
 
----
+### True Negative (TN)
 
-# ⚙️ How Logistic Regression Works
+The model predicts negative and the actual class is negative.
 
 ```text
-Input Features
-      ↓
-Linear Combination
-      ↓
-z = β₀ + β₁X₁ + ... + βₙXₙ
-      ↓
-Sigmoid Function
-      ↓
-Probability
-      ↓
-Decision Threshold
-      ↓
-Predicted Class
+Actual = 0
+Predicted = 0
 ```
 
----
+### False Positive (FP)
 
-# 🔄 Logistic Regression Workflow
+The model predicts positive but the actual class is negative.
 
 ```text
-Dataset
-   ↓
-Data Cleaning
-   ↓
-Exploratory Data Analysis
-   ↓
-Feature Selection
-   ↓
-Train-Test Split
-   ↓
-Feature Scaling
-   ↓
-Logistic Regression
-   ↓
-Prediction
-   ↓
-Model Evaluation
-   ↓
-Cross-Validation
-   ↓
-Hyperparameter Tuning
-   ↓
-Final Model
+Actual = 0
+Predicted = 1
 ```
 
----
+Also called a:
 
-# 🧹 Data Preprocessing
+**Type I Error**
 
-Typical preprocessing steps include:
+### False Negative (FN)
 
-- Handling missing values
-- Removing duplicates
-- Detecting outliers where appropriate
-- Encoding categorical variables
-- Splitting features and target
-- Train-test split
-- Feature scaling
-
-Example:
-
-```python
-from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler
-
-X_train, X_test, y_train, y_test = train_test_split(
-    X,
-    y,
-    test_size=0.2,
-    random_state=42,
-    stratify=y
-)
-
-scaler = StandardScaler()
-
-X_train_scaled = scaler.fit_transform(X_train)
-X_test_scaled = scaler.transform(X_test)
-```
-
----
-
-# 🧪 Logistic Regression Using Scikit-Learn
-
-Basic implementation:
-
-```python
-from sklearn.linear_model import LogisticRegression
-
-model = LogisticRegression()
-
-model.fit(X_train_scaled, y_train)
-
-y_pred = model.predict(X_test_scaled)
-y_prob = model.predict_proba(X_test_scaled)[:, 1]
-```
-
----
-
-# 🔗 Logistic Regression with Pipeline
-
-Using a Pipeline keeps preprocessing and model training together.
-
-```python
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
-from sklearn.linear_model import LogisticRegression
-
-model = Pipeline([
-    ("scaler", StandardScaler()),
-    ("logistic", LogisticRegression())
-])
-
-model.fit(X_train, y_train)
-
-y_pred = model.predict(X_test)
-```
-
-This approach also helps prevent accidental preprocessing leakage between training and test data.
-
----
-
-# 📊 Model Evaluation
-
-Classification requires different metrics from regression.
-
-## 1. Accuracy
+The model predicts negative but the actual class is positive.
 
 ```text
-Accuracy = Correct Predictions / Total Predictions
+Actual = 1
+Predicted = 0
+```
+
+Also called a:
+
+**Type II Error**
+
+---
+
+# 📊 Confusion Matrix Using Scikit-Learn
+
+```python
+from sklearn.metrics import confusion_matrix
+
+cm = confusion_matrix(y_test, y_pred)
+
+print(cm)
+```
+
+Example output:
+
+```text
+[[90 10]
+ [ 5 95]]
+```
+
+This means:
+
+```text
+TN = 90
+FP = 10
+FN = 5
+TP = 95
+```
+
+---
+
+# ✅ Accuracy
+
+Accuracy measures the proportion of correct predictions.
+
+### Formula
+
+```text
+Accuracy = (TP + TN) / (TP + TN + FP + FN)
 ```
 
 Example:
@@ -341,76 +220,192 @@ accuracy = accuracy_score(y_test, y_pred)
 print("Accuracy:", accuracy)
 ```
 
-Accuracy can be misleading when the classes are highly imbalanced.
+### When to Use
+
+Accuracy works well when:
+
+- Classes are reasonably balanced
+- False positives and false negatives have similar costs
+
+### Limitation
+
+Accuracy can be misleading for highly imbalanced datasets.
 
 ---
 
-# 2. Confusion Matrix
+# 🎯 Precision
 
-A confusion matrix contains:
+Precision measures how many predicted positive observations were actually positive.
+
+### Formula
 
 ```text
-                  Predicted
-                0         1
-
-Actual  0      TN        FP
-        1      FN        TP
+Precision = TP / (TP + FP)
 ```
 
-Where:
+In simple terms:
 
-- **TP** = True Positive
-- **TN** = True Negative
-- **FP** = False Positive
-- **FN** = False Negative
+> Of everything the model predicted as positive, how much was actually positive?
+
+Example:
+
+```python
+from sklearn.metrics import precision_score
+
+precision = precision_score(y_test, y_pred)
+
+print("Precision:", precision)
+```
+
+### High Precision
+
+High precision means:
+
+```text
+Few False Positives
+```
+
+Precision is particularly important when false positives are expensive.
+
+Example:
+
+```text
+Spam Detection
+```
+
+You may not want legitimate emails incorrectly classified as spam.
+
+---
+
+# 🔍 Recall
+
+Recall measures how many actual positive observations were correctly identified.
+
+### Formula
+
+```text
+Recall = TP / (TP + FN)
+```
+
+In simple terms:
+
+> Of all actual positive cases, how many did the model find?
+
+Example:
+
+```python
+from sklearn.metrics import recall_score
+
+recall = recall_score(y_test, y_pred)
+
+print("Recall:", recall)
+```
+
+### High Recall
+
+High recall means:
+
+```text
+Few False Negatives
+```
+
+Recall is especially important when missing a positive case is costly.
+
+Example:
+
+```text
+Disease Detection
+```
+
+Missing a genuinely positive patient may be more serious than sending some false alarms.
+
+---
+
+# ❤️ Sensitivity
+
+Sensitivity is another name for **Recall**.
+
+```text
+Sensitivity = TP / (TP + FN)
+```
+
+Therefore:
+
+```text
+Sensitivity = Recall
+```
+
+---
+
+# 🛡️ Specificity
+
+Specificity measures how well the model identifies negative cases.
+
+### Formula
+
+```text
+Specificity = TN / (TN + FP)
+```
+
+In simple terms:
+
+> Of all actual negative cases, how many did the model correctly identify?
 
 Example:
 
 ```python
 from sklearn.metrics import confusion_matrix
 
-cm = confusion_matrix(y_test, y_pred)
+tn, fp, fn, tp = confusion_matrix(
+    y_test,
+    y_pred
+).ravel()
 
-print(cm)
+specificity = tn / (tn + fp)
+
+print("Specificity:", specificity)
 ```
 
 ---
 
-# 3. Precision
+# ⚖️ Precision vs Recall
 
-Precision answers:
+Precision and Recall focus on different types of errors.
 
-> Of all observations predicted as positive, how many were actually positive?
+| Metric | Focus |
+|---|---|
+| Precision | Reduce False Positives |
+| Recall | Reduce False Negatives |
+
+### Precision Example
 
 ```text
-Precision = TP / (TP + FP)
+Fraud Detection
 ```
 
-Useful when **false positives are costly**.
+You may want a high precision model so that legitimate transactions are not constantly flagged.
 
----
-
-# 4. Recall
-
-Recall answers:
-
-> Of all actual positive observations, how many did the model identify?
+### Recall Example
 
 ```text
-Recall = TP / (TP + FN)
+Disease Detection
 ```
 
-Useful when **false negatives are costly**.
+You may prioritize recall so that fewer actual disease cases are missed.
 
 ---
 
-# 5. F1 Score
+# 📐 F1 Score
 
-F1 Score is the harmonic mean of precision and recall.
+F1 Score combines Precision and Recall into a single metric.
+
+It is the **harmonic mean** of precision and recall.
+
+### Formula
 
 ```text
 F1 = 2 × (Precision × Recall)
-     --------------------------------
+     ----------------------------
        Precision + Recall
 ```
 
@@ -424,32 +419,132 @@ f1 = f1_score(y_test, y_pred)
 print("F1 Score:", f1)
 ```
 
+### When to Use
+
+F1 Score is particularly useful when:
+
+- Classes are imbalanced
+- Both precision and recall are important
+- You need a single metric balancing both
+
 ---
 
-# 6. Classification Report
+# 🧮 F-Beta Score
 
-```python
-from sklearn.metrics import classification_report
+F-beta allows you to give more importance to either precision or recall.
 
-print(classification_report(y_test, y_pred))
-```
-
-This provides:
+### Formula
 
 ```text
-Precision
-Recall
-F1-score
-Support
+Fβ = (1 + β²) ×
+     (Precision × Recall)
+     -----------------------
+     (β² × Precision) + Recall
 ```
 
-for each class.
+### Interpretation
+
+```text
+β = 1
+→ Equal importance to Precision and Recall
+
+β > 1
+→ More importance to Recall
+
+β < 1
+→ More importance to Precision
+```
+
+Example:
+
+```python
+from sklearn.metrics import fbeta_score
+
+score = fbeta_score(
+    y_test,
+    y_pred,
+    beta=2
+)
+
+print("F2 Score:", score)
+```
 
 ---
 
-# 📈 ROC Curve and AUC
+# ⚖️ Balanced Accuracy
 
-The **ROC Curve** shows the relationship between:
+Balanced Accuracy is useful for imbalanced classification datasets.
+
+It is the average of sensitivity and specificity:
+
+```text
+Balanced Accuracy =
+(Recall + Specificity) / 2
+```
+
+Example:
+
+```python
+from sklearn.metrics import balanced_accuracy_score
+
+score = balanced_accuracy_score(
+    y_test,
+    y_pred
+)
+
+print("Balanced Accuracy:", score)
+```
+
+---
+
+# 📉 Log Loss
+
+**Log Loss**, also called **Cross-Entropy Loss**, evaluates the quality of predicted probabilities.
+
+Unlike accuracy, it considers:
+
+```text
+How confident was the model?
+```
+
+For binary classification:
+
+```text
+Log Loss =
+-1/n Σ [
+    yᵢ log(pᵢ)
+    +
+    (1-yᵢ) log(1-pᵢ)
+]
+```
+
+Lower Log Loss is better.
+
+Example:
+
+```python
+from sklearn.metrics import log_loss
+
+loss = log_loss(y_test, y_prob)
+
+print("Log Loss:", loss)
+```
+
+Where:
+
+```python
+y_prob = model.predict_proba(X_test)[:, 1]
+```
+
+---
+
+# 📈 ROC Curve
+
+ROC stands for:
+
+**Receiver Operating Characteristic**
+
+The ROC Curve plots:
 
 ```text
 True Positive Rate
@@ -457,383 +552,380 @@ True Positive Rate
 False Positive Rate
 ```
 
-The **AUC (Area Under the Curve)** summarizes the model's ability to distinguish between classes.
+Where:
+
+```text
+TPR = TP / (TP + FN)
+```
+
+and:
+
+```text
+FPR = FP / (FP + TN)
+```
+
+Example:
+
+```python
+from sklearn.metrics import roc_curve
+import matplotlib.pyplot as plt
+
+fpr, tpr, thresholds = roc_curve(
+    y_test,
+    y_prob
+)
+
+plt.plot(fpr, tpr)
+plt.xlabel("False Positive Rate")
+plt.ylabel("True Positive Rate")
+plt.title("ROC Curve")
+plt.show()
+```
+
+---
+
+# 🏆 AUC
+
+AUC stands for:
+
+**Area Under the ROC Curve**
+
+It measures how well a model separates positive and negative classes across thresholds.
 
 Example:
 
 ```python
 from sklearn.metrics import roc_auc_score
 
-y_prob = model.predict_proba(X_test)[:, 1]
-
-auc = roc_auc_score(y_test, y_prob)
+auc = roc_auc_score(
+    y_test,
+    y_prob
+)
 
 print("ROC-AUC:", auc)
 ```
 
-A larger AUC generally indicates better class separation.
-
----
-
-# ⚖️ Regularization
-
-Regularization helps control model complexity and reduce overfitting.
-
-Logistic Regression commonly supports:
-
-- L1 Regularization
-- L2 Regularization
-
----
-
-## L1 Regularization
-
-L1 adds an absolute-value penalty:
+### General Interpretation
 
 ```text
-λ Σ|βⱼ|
+AUC ≈ 1.0
+→ Excellent discrimination
+
+AUC ≈ 0.5
+→ Random-like discrimination
+
+AUC < 0.5
+→ Worse than random
 ```
 
-Advantages:
+AUC should be interpreted in context rather than treated as a universal quality score.
 
-- Can shrink coefficients to zero
-- Can perform feature selection
-- Useful when many features exist
+---
+
+# 📊 Precision-Recall Curve
+
+A Precision-Recall Curve shows the relationship between:
+
+```text
+Precision
+    vs
+Recall
+```
+
+It is particularly informative when the positive class is rare.
 
 Example:
 
 ```python
-model = LogisticRegression(
-    penalty="l1",
-    solver="liblinear"
-)
-```
-
----
-
-## L2 Regularization
-
-L2 adds a squared coefficient penalty:
-
-```text
-λ Σβⱼ²
-```
-
-Advantages:
-
-- Shrinks coefficients
-- Helps reduce overfitting
-- Usually keeps all features in the model
-
-Example:
-
-```python
-model = LogisticRegression(
-    penalty="l2"
-)
-```
-
----
-
-# 🎛️ Hyperparameter Tuning
-
-Important Logistic Regression hyperparameters include:
-
-```text
-C
-penalty
-solver
-max_iter
-```
-
-### C Parameter
-
-In Scikit-learn, `C` controls the inverse of regularization strength.
-
-```text
-Small C
-   ↓
-Stronger Regularization
-
-Large C
-   ↓
-Weaker Regularization
-```
-
-Example:
-
-```python
-from sklearn.model_selection import GridSearchCV
-from sklearn.linear_model import LogisticRegression
-
-model = LogisticRegression(max_iter=10000)
-
-params = {
-    "C": [0.001, 0.01, 0.1, 1, 10, 100],
-    "penalty": ["l1", "l2"],
-    "solver": ["liblinear"]
-}
-
-grid = GridSearchCV(
-    model,
-    params,
-    cv=5,
-    scoring="f1"
-)
-
-grid.fit(X_train_scaled, y_train)
-
-print("Best Parameters:", grid.best_params_)
-print("Best Score:", grid.best_score_)
-```
-
----
-
-# 🔄 Cross-Validation
-
-Cross-validation helps estimate how well the model generalizes to unseen data.
-
-Example using 5-fold cross-validation:
-
-```python
-from sklearn.model_selection import cross_val_score
-
-scores = cross_val_score(
-    model,
-    X_train_scaled,
-    y_train,
-    cv=5,
-    scoring="accuracy"
-)
-
-print("CV Scores:", scores)
-print("Mean CV Score:", scores.mean())
-```
-
----
-
-# 📌 Model Coefficients
-
-Logistic Regression coefficients indicate how features influence the model.
-
-Example:
-
-```python
-print(model.coef_)
-print(model.intercept_)
-```
-
-For a binary classification model:
-
-```text
-Positive coefficient
-        ↓
-Higher feature value tends to increase log-odds of Class 1
-
-Negative coefficient
-        ↓
-Higher feature value tends to decrease log-odds of Class 1
-```
-
-Coefficient interpretation should be done carefully, especially when features are on different scales or are highly correlated.
-
----
-
-# 🧠 Multiclass Logistic Regression
-
-Although Logistic Regression is often introduced using binary classification, it can also be used for multiclass problems.
-
-Example:
-
-```text
-Class 0
-Class 1
-Class 2
-```
-
-Scikit-learn supports multiclass classification using Logistic Regression.
-
-```python
-model = LogisticRegression(
-    max_iter=10000
-)
-
-model.fit(X_train_scaled, y_train)
-```
-
----
-
-# ⚠️ Overfitting and Underfitting
-
-## Underfitting
-
-Characteristics:
-
-- Poor training performance
-- Poor testing performance
-- Model is too simple
-
-Possible causes:
-
-- Excessive regularization
-- Insufficient features
-- Poor feature engineering
-
----
-
-## Good Fit
-
-The model:
-
-- Performs well on training data
-- Performs well on validation/test data
-- Generalizes to unseen observations
-
----
-
-## Overfitting
-
-Characteristics:
-
-- Very high training performance
-- Significantly worse validation/test performance
-
-Possible solutions:
-
-- Increase regularization
-- Reduce unnecessary features
-- Collect more data
-- Use cross-validation
-- Improve feature engineering
-
----
-
-# 🧪 Logistic Regression From Scratch
-
-The repository can also explore Logistic Regression from scratch using NumPy.
-
-Important concepts include:
-
-- Linear combination
-- Sigmoid function
-- Binary cross-entropy
-- Gradient descent
-- Weight updates
-- Bias updates
-- Prediction
-- Classification threshold
-- Model evaluation
-
-Basic sigmoid implementation:
-
-```python
-import numpy as np
-
-def sigmoid(z):
-    return 1 / (1 + np.exp(-z))
-```
-
-The model can then iteratively update its weights using gradient descent.
-
----
-
-# 📊 Useful Visualizations
-
-Recommended visualizations for Logistic Regression include:
-
-- Sigmoid curve
-- Decision boundary
-- Confusion matrix heatmap
-- ROC curve
-- Precision-Recall curve
-- Class distribution
-- Feature distributions
-- Coefficient importance
-
-Example:
-
-```python
-import numpy as np
+from sklearn.metrics import precision_recall_curve
 import matplotlib.pyplot as plt
 
-x = np.linspace(-10, 10, 200)
-y = 1 / (1 + np.exp(-x))
+precision, recall, thresholds = precision_recall_curve(
+    y_test,
+    y_prob
+)
 
-plt.plot(x, y)
-plt.xlabel("z")
-plt.ylabel("Sigmoid(z)")
-plt.title("Sigmoid Function")
+plt.plot(recall, precision)
+plt.xlabel("Recall")
+plt.ylabel("Precision")
+plt.title("Precision-Recall Curve")
 plt.show()
 ```
 
 ---
 
-# 🆚 Logistic Regression vs Linear Regression
+# 📌 Average Precision
 
-| Feature | Linear Regression | Logistic Regression |
-|---|---|---|
-| Problem Type | Regression | Classification |
-| Output | Continuous value | Probability / Class |
-| Activation | None | Sigmoid |
-| Loss | MSE commonly used | Log Loss |
-| Example | House Price | Spam Detection |
-| Output Range | Any real value | 0 to 1 probability |
+Average Precision summarizes the Precision-Recall relationship across thresholds.
+
+Example:
+
+```python
+from sklearn.metrics import average_precision_score
+
+ap = average_precision_score(
+    y_test,
+    y_prob
+)
+
+print("Average Precision:", ap)
+```
+
+Average Precision is often useful for evaluating models on imbalanced classification problems.
 
 ---
 
-# 🆚 Logistic Regression vs Other Classification Algorithms
+# 📋 Classification Report
 
-| Algorithm | Strength |
+Scikit-learn provides a convenient classification report containing:
+
+- Precision
+- Recall
+- F1 Score
+- Support
+
+Example:
+
+```python
+from sklearn.metrics import classification_report
+
+report = classification_report(
+    y_test,
+    y_pred
+)
+
+print(report)
+```
+
+Example format:
+
+```text
+              precision    recall  f1-score   support
+
+           0       0.92      0.95      0.93       100
+           1       0.94      0.91      0.92       100
+
+    accuracy                           0.93       200
+   macro avg       0.93      0.93      0.93       200
+weighted avg       0.93      0.93      0.93       200
+```
+
+---
+
+# 🧠 Macro, Micro and Weighted Average
+
+These averaging methods become especially important for **multiclass classification**.
+
+## Macro Average
+
+Calculate the metric independently for each class and then take the average.
+
+```text
+Macro Average =
+Metric₁ + Metric₂ + ... + Metricₙ
+---------------------------------
+              n
+```
+
+Every class receives equal importance.
+
+---
+
+## Micro Average
+
+Aggregate all:
+
+```text
+TP
+FP
+FN
+```
+
+across classes before calculating the metric.
+
+Micro averaging gives more influence to classes with more samples.
+
+---
+
+## Weighted Average
+
+Calculate the metric for each class and then weight it according to the number of samples in that class.
+
+Weighted average is useful when class sizes are unequal.
+
+---
+
+# 🎚️ Classification Threshold
+
+Many classification models produce probabilities.
+
+Example:
+
+```text
+0.91
+0.76
+0.53
+0.42
+0.18
+```
+
+A threshold converts these probabilities into class labels.
+
+With the default threshold:
+
+```text
+Probability ≥ 0.5 → Class 1
+Probability < 0.5 → Class 0
+```
+
+But the threshold does not always have to be `0.5`.
+
+For example:
+
+```text
+Threshold = 0.3
+```
+
+can increase recall but may also increase false positives.
+
+Therefore, threshold selection can be used to balance business or application requirements.
+
+---
+
+# 🔄 Precision-Recall Tradeoff
+
+Increasing recall often causes precision to decrease.
+
+Similarly:
+
+```text
+Higher Precision
+        ↕
+Lower Recall
+```
+
+and:
+
+```text
+Higher Recall
+        ↕
+Lower Precision
+```
+
+There is usually no single threshold that maximizes everything simultaneously.
+
+---
+
+# 🧪 Complete Metrics Example
+
+```python
+from sklearn.metrics import (
+    accuracy_score,
+    precision_score,
+    recall_score,
+    f1_score,
+    confusion_matrix,
+    classification_report,
+    roc_auc_score,
+    log_loss
+)
+
+# Predictions
+y_pred = model.predict(X_test)
+
+# Probabilities
+y_prob = model.predict_proba(X_test)[:, 1]
+
+# Metrics
+accuracy = accuracy_score(y_test, y_pred)
+precision = precision_score(y_test, y_pred)
+recall = recall_score(y_test, y_pred)
+f1 = f1_score(y_test, y_pred)
+auc = roc_auc_score(y_test, y_prob)
+loss = log_loss(y_test, y_prob)
+
+print("Accuracy :", accuracy)
+print("Precision:", precision)
+print("Recall   :", recall)
+print("F1 Score :", f1)
+print("ROC-AUC  :", auc)
+print("Log Loss :", loss)
+
+print("\nConfusion Matrix:")
+print(confusion_matrix(y_test, y_pred))
+
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred))
+```
+
+---
+
+# 🧭 Choosing the Right Metric
+
+| Situation | Recommended Metric |
 |---|---|
-| Logistic Regression | Simple, interpretable baseline |
-| KNN | Simple distance-based classification |
-| Decision Tree | Easy-to-understand rules |
-| Random Forest | Strong general-purpose model |
-| SVM | Effective for margin-based classification |
-| Naive Bayes | Fast and useful for probabilistic/text tasks |
-| Neural Network | Powerful for complex patterns |
+| Balanced classes | Accuracy |
+| False positives are costly | Precision |
+| False negatives are costly | Recall |
+| Precision and Recall both matter | F1 Score |
+| Strongly imbalanced data | F1 / PR-AUC / Balanced Accuracy |
+| Probability quality matters | Log Loss |
+| Threshold-independent ranking | ROC-AUC |
+| Rare positive class | Precision-Recall Curve / Average Precision |
+| Negative-class detection | Specificity |
 
 ---
 
-# 💡 Advantages
+# 🚨 Imbalanced Classification
 
-- Simple and easy to understand
-- Fast to train
-- Produces probabilities
-- Highly interpretable
-- Strong baseline for classification
-- Supports regularization
-- Works well with linearly separable relationships
-- Efficient for high-dimensional datasets
-- Easy to implement with Scikit-learn
+An imbalanced dataset contains classes with very different numbers of samples.
+
+Example:
+
+```text
+Class 0 → 950 samples
+Class 1 → 50 samples
+```
+
+A model can achieve high accuracy without actually identifying many Class 1 samples.
+
+Therefore, for imbalanced datasets, examine metrics such as:
+
+- Precision
+- Recall
+- F1 Score
+- Balanced Accuracy
+- ROC-AUC
+- Precision-Recall Curve
+- Average Precision
+
+Do not rely on accuracy alone.
 
 ---
 
-# ⚠️ Disadvantages
+# 📊 Visualization of Confusion Matrix
 
-- Assumes a linear decision boundary in the feature space
-- Can struggle with complex nonlinear patterns
-- Sensitive to irrelevant features
-- Feature scaling may be important
-- Can be affected by multicollinearity
-- May perform poorly when classes have highly complex boundaries
+A heatmap makes the confusion matrix easier to understand.
 
----
+```python
+import seaborn as sns
+import matplotlib.pyplot as plt
+from sklearn.metrics import confusion_matrix
 
-# 🌍 Real-World Applications
+cm = confusion_matrix(y_test, y_pred)
 
-Logistic Regression can be used for:
+sns.heatmap(
+    cm,
+    annot=True,
+    fmt="d",
+    cmap="Blues"
+)
 
-- Spam Detection
-- Disease Classification
-- Customer Churn Prediction
-- Fraud Detection
-- Credit Risk Classification
-- Customer Conversion Prediction
-- Sentiment Classification
-- Loan Approval Prediction
-- Employee Attrition Prediction
-- Marketing Response Prediction
+plt.xlabel("Predicted")
+plt.ylabel("Actual")
+plt.title("Confusion Matrix")
+plt.show()
+```
 
 ---
 
@@ -849,6 +941,145 @@ Logistic Regression can be used for:
 
 ---
 
+# 🔄 Classification Evaluation Workflow
+
+```text
+Dataset
+   ↓
+Train Classification Model
+   ↓
+Generate Predictions
+   ↓
+Generate Probabilities
+   ↓
+Confusion Matrix
+   ↓
+Accuracy
+Precision
+Recall
+F1 Score
+Specificity
+   ↓
+ROC Curve / ROC-AUC
+   ↓
+Precision-Recall Curve
+   ↓
+Log Loss
+   ↓
+Threshold Analysis
+   ↓
+Final Model Evaluation
+```
+
+---
+
+# 🌍 Real-World Applications
+
+Classification metrics are used across many machine learning applications:
+
+- Medical Diagnosis
+- Fraud Detection
+- Spam Detection
+- Credit Risk Assessment
+- Customer Churn Prediction
+- Intrusion Detection
+- Recommendation Systems
+- Sentiment Classification
+- Loan Default Prediction
+- Marketing Campaign Response
+- Quality Control
+- Anomaly Detection
+
+---
+
+# 💡 Key Insights
+
+### Accuracy
+
+Good for balanced datasets.
+
+### Precision
+
+Focuses on reducing false positives.
+
+### Recall
+
+Focuses on reducing false negatives.
+
+### F1 Score
+
+Balances precision and recall.
+
+### Specificity
+
+Measures how well negative samples are identified.
+
+### ROC-AUC
+
+Measures class-ranking performance across thresholds.
+
+### Precision-Recall
+
+Especially useful when the positive class is rare.
+
+### Log Loss
+
+Measures the quality and confidence of predicted probabilities.
+
+---
+
+# 🆚 Classification Metrics Summary
+
+| Metric | Formula | Main Purpose |
+|---|---|---|
+| Accuracy | `(TP+TN)/(TP+TN+FP+FN)` | Overall correctness |
+| Precision | `TP/(TP+FP)` | Reduce false positives |
+| Recall | `TP/(TP+FN)` | Reduce false negatives |
+| Specificity | `TN/(TN+FP)` | Identify negatives |
+| F1 Score | `2PR/(P+R)` | Balance precision & recall |
+| Balanced Accuracy | `(Recall+Specificity)/2` | Imbalanced datasets |
+| ROC-AUC | Area under ROC | Class discrimination |
+| Log Loss | Cross-Entropy | Probability quality |
+| Average Precision | PR summary | Rare positive class |
+
+---
+
+# 🧠 Key Takeaways
+
+- A classification model should not be evaluated using accuracy alone.
+- The Confusion Matrix is the foundation of binary classification evaluation.
+- Precision focuses on false positives.
+- Recall focuses on false negatives.
+- Sensitivity is another name for recall.
+- Specificity measures the ability to identify negative cases.
+- F1 Score balances precision and recall.
+- Balanced Accuracy is useful for imbalanced datasets.
+- ROC-AUC evaluates ranking performance across thresholds.
+- Precision-Recall analysis is especially useful for rare positive classes.
+- Log Loss evaluates predicted probabilities rather than just class labels.
+- Classification thresholds can be adjusted depending on application requirements.
+- Macro, Micro, and Weighted averages are important for multiclass classification.
+- The best metric depends on the problem, data distribution, and cost of errors.
+
+---
+
+# 🚀 Future Improvements
+
+- Add complete binary classification examples
+- Add multiclass classification metrics
+- Add interactive threshold analysis
+- Add ROC-AUC visualizations
+- Add Precision-Recall comparisons
+- Add imbalanced dataset experiments
+- Compare multiple classification models
+- Add threshold optimization experiments
+- Add real-world classification datasets
+- Add model evaluation dashboards
+- Add cross-validation metric comparison
+- Add end-to-end classification projects
+
+---
+
 # 📚 Learning Resources
 
 - *Introduction to Statistical Learning (ISLR)*
@@ -856,39 +1087,6 @@ Logistic Regression can be used for:
 - Scikit-learn Documentation
 - Andrew Ng Machine Learning Course
 - StatQuest
-
----
-
-# 🚀 Future Improvements
-
-- Add Logistic Regression from scratch using NumPy
-- Add binary classification projects
-- Add multiclass classification examples
-- Add decision-boundary visualizations
-- Add ROC-AUC analysis
-- Add Precision-Recall analysis
-- Compare Logistic Regression with other classifiers
-- Add real-world datasets
-- Add feature-selection experiments
-- Add end-to-end classification projects
-- Add model deployment examples
-
----
-
-# 🧠 Key Takeaways
-
-- Logistic Regression is a supervised classification algorithm.
-- The sigmoid function converts model output into probabilities.
-- A decision threshold converts probabilities into class predictions.
-- Logistic Regression uses Log Loss for classification.
-- Feature scaling can improve optimization.
-- Regularization helps control overfitting.
-- L1 regularization can perform feature selection.
-- L2 regularization shrinks coefficients.
-- `C` controls the inverse strength of regularization in Scikit-learn.
-- Accuracy alone may not be sufficient for imbalanced datasets.
-- Precision, Recall, F1, ROC-AUC and the Confusion Matrix provide deeper evaluation.
-- Logistic Regression is an excellent baseline for many classification problems.
 
 ---
 
@@ -904,6 +1102,6 @@ B.Tech Computer Science & Engineering
 
 # ⭐ Support
 
-If you find this repository useful for learning Logistic Regression, consider giving it a ⭐ on GitHub.
+If you find this repository useful for learning Classification Metrics, consider giving it a ⭐ on GitHub.
 
 **Keep learning. Keep building. Keep experimenting. 🚀**
